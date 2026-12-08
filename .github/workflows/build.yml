@@ -1,0 +1,36 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: SEO 점검 및 XML 생성
+        run: python3 scripts/build.py
+
+      - name: dist 최신 여부 확인
+        run: |
+          if ! git diff --quiet -- dist/; then
+            echo "::error::dist/wordpress-import.xml 이 content/ 와 다릅니다. 로컬에서 python3 scripts/build.py 를 실행한 뒤 함께 커밋하세요."
+            git diff --stat -- dist/
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-import
+          path: dist/wordpress-import.xml

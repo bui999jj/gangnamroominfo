@@ -1,0 +1,35 @@
+{
+  "title": "강서룸싸롱",
+  "tagline": "발산 마곡 화곡 룸사롱",
+  "base_url": "https://xn--939au0g34hopa631b.info",
+  "language": "ko-KR",
+  "author": "admin",
+  "phone": "010-3947-2735",
+  "default_status": "draft",
+  "categories": [
+    {"slug": "uncategorized", "name": "Uncategorized"},
+    {"slug": "강남룸싸롱", "name": "강남룸싸롱"},
+    {"slug": "숙취해소법", "name": "숙취해소법"},
+    {"slug": "역삼호텔", "name": "역삼호텔"},
+    {"slug": "호텔추천", "name": "호텔추천"}
+  ],
+  "menu": {
+    "name": "메인 메뉴",
+    "slug": "main-menu",
+    "items": [
+      {"label": "홈", "page": "강서룸싸롱"},
+      {"label": "강남룸싸롱", "page": "강남룸싸롱"},
+      {"label": "강남초원의집", "page": "강남초원의집이벤트"},
+      {"label": "강남자이언트", "page": "강남자이언트"},
+      {"label": "location", "page": "location"},
+      {"label": "blogs", "page": "blogs"},
+      {"label": "Contact us", "page": "contact-us"}
+    ]
+  },
+  "seo": {
+    "meta_min": 70,
+    "meta_max": 160,
+    "min_chars_page": 1800,
+    "min_chars_post": 1800
+  }
+}
