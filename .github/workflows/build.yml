@@ -22,10 +22,13 @@ jobs:
       - name: SEO 점검 및 XML 생성
         run: python3 scripts/build.py
 
+      - name: 미리보기 생성
+        run: python3 scripts/preview.py
+
       - name: dist 최신 여부 확인
         run: |
           if ! git diff --quiet -- dist/; then
-            echo "::error::dist/wordpress-import.xml 이 content/ 와 다릅니다. 로컬에서 python3 scripts/build.py 를 실행한 뒤 함께 커밋하세요."
+            echo "::error::dist/ 가 content/ 와 다릅니다. 로컬에서 python3 scripts/build.py && python3 scripts/preview.py 를 실행한 뒤 함께 커밋하세요."
             git diff --stat -- dist/
             exit 1
           fi
@@ -33,4 +36,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: wordpress-import
-          path: dist/wordpress-import.xml
+          path: |
+            dist/wordpress-import.xml
+            dist/preview.html

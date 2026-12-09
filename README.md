@@ -10,7 +10,9 @@ site.json                 사이트 제목, 전화번호, 카테고리, 메뉴, 
 content/pages/*.md        페이지 (파일 1개 = 페이지 1개)
 content/posts/*.md        포스트 (파일 1개 = 포스트 1개)
 scripts/build.py          Markdown → WordPress XML 변환 + SEO 점검
+scripts/preview.py        사이트 미리보기 HTML 생성
 dist/wordpress-import.xml 생성된 가져오기 파일 (직접 수정하지 마세요)
+dist/preview.html         생성된 미리보기 (브라우저로 열기)
 .github/workflows/        커밋할 때마다 자동 점검·빌드
 ```
 
@@ -55,7 +57,12 @@ Python 3.8 이상만 있으면 됩니다(추가 패키지 없음).
 ```bash
 python3 scripts/build.py           # SEO 점검 후 dist/wordpress-import.xml 생성
 python3 scripts/build.py --check   # 점검만
+python3 scripts/preview.py         # dist/preview.html 생성 → 브라우저로 열기
 ```
+
+미리보기는 메뉴·페이지·블로그 목록·카테고리·사이드바를 갖춘 한 장짜리 HTML 입니다.
+글마다 "SEO 정보 보기"를 열면 SEO 제목, 메타 설명(글자 수), 포커스 키워드와 검색 결과 모양을 볼 수 있습니다.
+실제 WordPress 테마의 모양과는 다를 수 있습니다.
 
 점검 항목: 제목·키워드 누락, 메타 설명 길이와 키워드 포함, 첫 문단 키워드,
 본문 글자 수(공백 포함 1800자 이상 권장), 본문 H1 중복, 없는 카테고리, 깨진 내부 링크, 메뉴 대상 페이지.

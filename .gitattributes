@@ -1,2 +1,3 @@
 * text=auto eol=lf
 dist/wordpress-import.xml linguist-generated=true
+dist/preview.html linguist-generated=true
