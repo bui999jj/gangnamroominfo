@@ -5,3 +5,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# 빌드 결과 (Cloudflare Pages 가 직접 빌드)
+public/
+.wrangler/
+node_modules/

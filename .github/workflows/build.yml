@@ -17,25 +17,27 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
-      - name: SEO 점검 및 XML 생성
+      - name: SEO 점검 및 사이트 생성
         run: python3 scripts/build.py
 
-      - name: 미리보기 생성
-        run: python3 scripts/preview.py
-
-      - name: dist 최신 여부 확인
+      - name: 내부 링크 확인
         run: |
-          if ! git diff --quiet -- dist/; then
-            echo "::error::dist/ 가 content/ 와 다릅니다. 로컬에서 python3 scripts/build.py && python3 scripts/preview.py 를 실행한 뒤 함께 커밋하세요."
-            git diff --stat -- dist/
-            exit 1
-          fi
+          python3 - <<'PY'
+          import re, urllib.parse
+          from pathlib import Path
+          root = Path("public"); bad = []
+          for f in root.rglob("*.html"):
+              for h in re.findall(r'(?:href|src)="(/[^"#?]*)', f.read_text(encoding="utf-8")):
+                  p = root / urllib.parse.unquote(h).lstrip("/")
+                  if not (p.is_file() or (p / "index.html").is_file() or h == "/"):
+                      bad.append(f"{f.relative_to(root)} -> {urllib.parse.unquote(h)}")
+          print("\n".join(bad) or "깨진 링크 없음")
+          raise SystemExit(1 if bad else 0)
+          PY
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wordpress-import
-          path: |
-            dist/wordpress-import.xml
-            dist/preview.html
+          name: site
+          path: public

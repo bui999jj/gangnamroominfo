@@ -2,10 +2,11 @@
   "title": "강서룸싸롱",
   "tagline": "발산 마곡 화곡 룸사롱",
   "base_url": "https://xn--939au0g34hopa631b.info",
-  "language": "ko-KR",
-  "author": "admin",
+  "language": "ko",
   "phone": "010-3947-2735",
-  "default_status": "draft",
+  "home": "강서룸싸롱",
+  "blog": "blogs",
+  "og_image": "/images/og-default.jpg",
   "categories": [
     {
       "slug": "uncategorized",
@@ -29,8 +30,6 @@
     }
   ],
   "menu": {
-    "name": "메인 메뉴",
-    "slug": "main-menu",
     "items": [
       {
         "label": "홈",
@@ -93,6 +92,5 @@
     "meta_max": 160,
     "min_chars_page": 1800,
     "min_chars_post": 1800
-  },
-  "image_base": "https://raw.githubusercontent.com/bui999jj/gangnamroominfo/main/images/"
+  }
 }
