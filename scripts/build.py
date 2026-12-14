@@ -67,6 +67,23 @@ def tel_button():
             f"{p} 전화 문의</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->")
 
 
+IMAGE_PREFIX = SITE.get("image_base", "")
+
+
+def image_url(name):
+    return IMAGE_PREFIX + urllib.parse.quote(name)
+
+
+def image_block(name, alt, caption):
+    cap = f'<figcaption class="wp-element-caption">{inline(caption)}</figcaption>' if caption else ""
+    return (f'<!-- wp:image {{"sizeSlug":"large"}} -->\n<figure class="wp-block-image size-large">'
+            f'<img src="{image_url(name)}" alt="{html.escape(alt, quote=True)}"/>{cap}</figure>\n<!-- /wp:image -->')
+
+
+def images_in(md):
+    return re.findall(r'^!\[([^\]]*)\]\(([^)\s]+)', md, re.M)
+
+
 def to_blocks(md):
     out, para, items, ordered = [], [], [], False
 
@@ -83,6 +100,9 @@ def to_blocks(md):
         line = raw.strip()
         if not line:
             flush(); continue
+        m = re.match(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$', line)
+        if m:
+            flush(); out.append(image_block(m.group(2), m.group(1), m.group(3) or "")); continue
         if line == "::tel::":
             flush(); out.append(tel_button()); continue
         if line.startswith("::shortcode "):
@@ -104,7 +124,7 @@ def to_blocks(md):
 
 def plain_text(md):
     """본문 글자 수(공백 포함, 마크업·링크 주소 제외)를 세기 위한 텍스트."""
-    t = re.sub(r"^::.*$", "", md, flags=re.M)
+    t = re.sub(r"^(::|!\[).*$", "", md, flags=re.M)
     t = re.sub(r"\]\([^)]*\)", "", t)          # 링크 주소 제거
     t = re.sub(r"^(#{1,4}|-|\d+\.)\s+", "", t, flags=re.M)
     t = t.replace("**", "").replace("[", "")
@@ -156,10 +176,20 @@ def check(docs):
             if c not in cats:
                 errors.append(f"{f}: site.json에 없는 카테고리 '{c}'")
         for href in re.findall(r"\]\((/[^)]+)\)", d["body"]):
-            s = href.strip("/").split("#")[0]
+            s = href.split("#")[0].strip("/").split("/")[-1]
             if s and s not in slugs:
                 errors.append(f"{f}: 내부 링크 대상 없음 {href}")
-    for item in SITE["menu"]["items"]:
+        if d.get("parent") and d["parent"] not in slugs:
+            errors.append(f"{f}: 부모 페이지 '{d['parent']}' 없음")
+        imgs = images_in(d["body"])
+        for alt, name in imgs:
+            if not (ROOT / "images" / name).exists():
+                errors.append(f"{f}: 이미지 파일 없음 images/{name}")
+            if not alt.strip():
+                errors.append(f"{f}: 이미지 alt 없음 {name}")
+        if imgs and k and not any(k in a.replace(" ", "") for a, _ in imgs):
+            warns.append(f"{f}: 이미지 alt 중 키워드 '{kw}'가 들어간 것이 없음")
+    for item in menu_items():
         if item["page"] not in slugs:
             errors.append(f"site.json 메뉴: 페이지 '{item['page']}' 없음")
     for w in warns: print("경고:", w)
@@ -174,6 +204,16 @@ def enc(s): return urllib.parse.quote(s, safe="-").lower()
 def meta_xml(k, v): return f"\t\t<wp:postmeta><wp:meta_key>{cdata(k)}</wp:meta_key><wp:meta_value>{cdata(v)}</wp:meta_value></wp:postmeta>\n"
 
 
+def menu_items():
+    """메뉴 항목을 (하위 항목 포함) 순서대로 펼칩니다. parent 는 상위 항목의 page."""
+    out = []
+    for it in SITE["menu"]["items"]:
+        out.append({**it, "parent": None})
+        for ch in it.get("children", []):
+            out.append({**ch, "parent": it["page"]})
+    return out
+
+
 def as_list(v): return v if isinstance(v, list) else ([v] if v else [])
 
 
@@ -184,6 +224,9 @@ def build(docs):
     tags = sorted({t for d in docs for t in as_list(d.get("tags"))})
     for d in docs:
         pid += 1; ids[d["slug"]] = pid
+    att_id = 5000
+    for d in docs:
+        pid = ids[d["slug"]]
         date = d.get("date") or stamp
         terms = "".join(f'\t\t<category domain="category" nicename="{enc(c)}">{cdata(c)}</category>\n' for c in as_list(d.get("categories")))
         terms += "".join(f'\t\t<category domain="post_tag" nicename="{enc(t)}">{cdata(t)}</category>\n' for t in as_list(d.get("tags")))
@@ -191,6 +234,26 @@ def build(docs):
         if d.get("focus_keyword"): meta += meta_xml("_yoast_wpseo_focuskw", d["focus_keyword"])
         if d.get("meta_description"): meta += meta_xml("_yoast_wpseo_metadesc", d["meta_description"])
         if d.get("seo_title"): meta += meta_xml("_yoast_wpseo_title", d["seo_title"])
+        for n, (alt, name) in enumerate(images_in(d["body"])):
+            att_id += 1
+            if n == 0: meta += meta_xml("_thumbnail_id", str(att_id))
+            url = image_url(name)
+            items.append(f"""	<item>
+		<title>{cdata(alt)}</title>
+		<link>{html.escape(url)}</link>
+		<dc:creator>{cdata(SITE['author'])}</dc:creator>
+		<guid isPermaLink="false">{html.escape(url)}</guid>
+		<content:encoded>{cdata('')}</content:encoded>
+		<excerpt:encoded>{cdata(alt)}</excerpt:encoded>
+		<wp:post_id>{att_id}</wp:post_id>
+		<wp:post_date>{cdata(d.get('date') or stamp)}</wp:post_date>
+		<wp:post_name>{cdata(enc(Path(name).stem))}</wp:post_name>
+		<wp:status>{cdata('inherit')}</wp:status>
+		<wp:post_parent>{pid}</wp:post_parent>
+		<wp:post_type>{cdata('attachment')}</wp:post_type>
+		<wp:attachment_url>{cdata(url)}</wp:attachment_url>
+{meta_xml('_wp_attachment_image_alt', alt)}	</item>
+""")
         items.append(f"""	<item>
 		<title>{cdata(d['title'])}</title>
 		<dc:creator>{cdata(SITE['author'])}</dc:creator>
@@ -203,7 +266,7 @@ def build(docs):
 		<wp:ping_status>{cdata('closed')}</wp:ping_status>
 		<wp:post_name>{cdata(enc(d['slug']))}</wp:post_name>
 		<wp:status>{cdata(d.get('status', SITE['default_status']))}</wp:status>
-		<wp:post_parent>0</wp:post_parent>
+		<wp:post_parent>{ids.get(d.get('parent'), 0)}</wp:post_parent>
 		<wp:menu_order>{d.get('menu_order', 0)}</wp:menu_order>
 		<wp:post_type>{cdata(d['type'])}</wp:post_type>
 		<wp:post_password>{cdata('')}</wp:post_password>
@@ -211,9 +274,12 @@ def build(docs):
 {terms}{meta}	</item>
 """)
     menu = SITE["menu"]
-    for order, it in enumerate(menu["items"], 1):
+    pid = max(ids.values()) if ids else 1000
+    menu_ids = {}
+    for order, it in enumerate(menu_items(), 1):
         pid += 1
-        m = {"_menu_item_type": "post_type", "_menu_item_menu_item_parent": "0",
+        menu_ids[it["page"]] = pid
+        m = {"_menu_item_type": "post_type", "_menu_item_menu_item_parent": str(menu_ids.get(it["parent"], 0)),
              "_menu_item_object_id": str(ids[it["page"]]), "_menu_item_object": "page",
              "_menu_item_target": "", "_menu_item_classes": 'a:1:{i:0;s:0:"";}', "_menu_item_xfn": "", "_menu_item_url": ""}
         items.append(f"""	<item>

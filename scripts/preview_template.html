@@ -28,6 +28,16 @@ nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
 nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;min-height:44px;display:flex;align-items:center}
 nav a:hover{background:var(--panel);color:var(--ink)}
 nav a.on{color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose)}
+.dd{position:relative}
+.dd>.sub{display:none;position:absolute;top:100%;left:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:170px;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.dd:hover>.sub,.dd:focus-within>.sub{display:block}
+.sub a{min-height:40px;font-size:14px}
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}
+.subnav a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:14px;color:var(--ink)}
+.subnav a.on{border-color:var(--rose);color:var(--rose)}
+figure{margin:26px 0}figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--panel)}
+figcaption{color:var(--mute);font-size:13px;margin-top:8px;text-align:center}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}.crumb a{color:var(--mute)}
 .hero{position:relative;height:clamp(260px,42vw,420px);overflow:hidden;border-bottom:1px solid var(--line)}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,16,.85),rgba(20,10,16,.35) 55%,transparent)}
@@ -72,7 +82,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .bar{justify-content:space-between}
 footer nav a{color:var(--mute);font-size:14px}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav a{flex:none}header{position:static}details.seo dl{grid-template-columns:minmax(0,1fr)}.hero p{display:none}.hero::after{background:linear-gradient(0deg,rgba(20,10,16,.9),transparent 70%)}}
+@media(max-width:600px){.dd,.dd>.sub{display:contents}nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}nav a{flex:none}header{position:static}details.seo dl{grid-template-columns:minmax(0,1fr)}.hero p{display:none}.hero::after{background:linear-gradient(0deg,rgba(20,10,16,.9),transparent 70%)}}
 @media(prefers-reduced-motion:no-preference){.win{animation:tw 5s ease-in-out infinite alternate}}
 @keyframes tw{from{opacity:.35}to{opacity:1}}
 </style>
@@ -113,8 +123,9 @@ const posts=D.docs.filter(d=>d.type==='post');
 const blog=D.docs.find(d=>d.blog);
 const $=id=>document.getElementById(id);
 $('logo').innerHTML=esc(D.site.title)+'<small>'+esc(D.site.tagline)+'</small>';
-const navHtml=D.menu.map(([l,id])=>`<a href="#${id}" data-id="${id}">${esc(l)}</a>`).join('');
-$('nav').innerHTML=navHtml;$('fnav').innerHTML=navHtml;
+const link=(l,id)=>`<a href="#${id}" data-id="${id}">${esc(l)}</a>`;
+$('nav').innerHTML=D.menu.map(([l,id,ch])=>ch.length?`<div class="dd">${link(l,id)}<div class="sub">${ch.map(c=>link(c[0],c[1])).join('')}</div></div>`:link(l,id)).join('');
+$('fnav').innerHTML=D.menu.map(([l,id])=>link(l,id)).join('');
 $('foot').textContent='© '+D.site.title+' · 전화 '+D.site.phone;
 let w='';for(let i=0;i<140;i++){const x=(i*83)%1190,y=100+((i*47)%190);w+=`<use href="#w" x="${x}" y="${y}" opacity="${.3+(i%5)/7}"/>`}
 $('wins').innerHTML=w;
@@ -123,7 +134,8 @@ const seo=d=>d.desc?`<details class="seo"><summary>SEO 정보 보기</summary><d
 $('side').innerHTML=`<section class="call"><h2>예약 및 문의</h2><b>${esc(D.site.phone)}</b><p style="margin:6px 0 0;color:var(--mute);font-size:14px">365일 상담 가능</p></section>
 <section><h2>최근 글</h2><ul>${posts.slice(0,6).map(d=>`<li><a href="#${d.id}">${esc(d.title)}</a></li>`).join('')}</ul></section>
 <section><h2>카테고리</h2><ul>${D.cats.map(([n,id])=>`<li><a href="#${id}">${esc(n)} (${posts.filter(p=>p.cats.some(c=>c[0]===n)).length})</a></li>`).join('')}</ul></section>
-<section><h2>전체 페이지</h2><ul>${D.docs.filter(d=>d.type==='page').map(d=>`<li><a href="#${d.id}">${esc(d.title)}</a></li>`).join('')}</ul></section>`;
+<section><h2>강서 지역 안내</h2><ul>${D.docs.filter(d=>d.parent).map(d=>`<li><a href="#${d.id}">${esc(d.title)}</a></li>`).join('')}</ul></section>
+<section><h2>전체 페이지</h2><ul>${D.docs.filter(d=>d.type==='page'&&!d.parent).map(d=>`<li><a href="#${d.id}">${esc(d.title)}</a></li>`).join('')}</ul></section>`;
 function show(){
   const h=location.hash.slice(1)||'home';
   let html,title,active=h;
@@ -135,8 +147,13 @@ function show(){
   else if(d&&d.blog){title=d.title;html=`<h1>${esc(d.title)}</h1><p class="meta">전체 포스트 ${posts.length}개 · 최신순</p><div class="cards">${posts.map(card).join('')}</div>`;}
   else if(d){title=d.title;if(d.type==='post')active=blog&&blog.id;
     if(h==='home'){$('heroT').textContent=d.title;$('heroP').textContent=d.desc;}
+    const par=d.parent&&byId[d.parent];
+    const kids=D.docs.filter(x=>x.parent===d.id||(par&&x.parent===d.parent));
+    const sub=kids.length?`<nav class="subnav" aria-label="지역 페이지">${kids.map(k=>`<a href="#${k.id}" class="${k.id===d.id?'on':''}">${esc(k.title)}</a>`).join('')}</nav>`:'';
+    const crumb=par?`<div class="crumb"><a href="#${par.id}">${esc(par.title)}</a> › ${esc(d.title)}</div>`:'';
     const meta=d.type==='post'?`<p class="meta">${esc(d.date)} · ${d.cats.map(c=>`<a href="#${c[1]}">${esc(c[0])}</a>`).join(', ')}</p>`:'<p class="meta">페이지</p>';
-    html=`<h1>${esc(d.title)}</h1>${meta}${seo(d)}<article>${d.html}</article>${d.tags.length?`<div class="tags">${d.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}`;}
+    if(par)active=par.id;
+    html=`${crumb}<h1>${esc(d.title)}</h1>${meta}${seo(d)}<article>${d.html}</article>${sub}${d.tags.length?`<div class="tags">${d.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}`;}
   else{title='페이지 없음';html='<h1>페이지를 찾을 수 없습니다</h1><p><a href="#home">홈으로</a></p>';}
   $('main').innerHTML=html;
   document.title=title+' · '+D.site.title+' 미리보기';

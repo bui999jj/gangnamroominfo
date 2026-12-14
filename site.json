@@ -7,23 +7,85 @@
   "phone": "010-3947-2735",
   "default_status": "draft",
   "categories": [
-    {"slug": "uncategorized", "name": "Uncategorized"},
-    {"slug": "강남룸싸롱", "name": "강남룸싸롱"},
-    {"slug": "숙취해소법", "name": "숙취해소법"},
-    {"slug": "역삼호텔", "name": "역삼호텔"},
-    {"slug": "호텔추천", "name": "호텔추천"}
+    {
+      "slug": "uncategorized",
+      "name": "Uncategorized"
+    },
+    {
+      "slug": "강남룸싸롱",
+      "name": "강남룸싸롱"
+    },
+    {
+      "slug": "숙취해소법",
+      "name": "숙취해소법"
+    },
+    {
+      "slug": "역삼호텔",
+      "name": "역삼호텔"
+    },
+    {
+      "slug": "호텔추천",
+      "name": "호텔추천"
+    }
   ],
   "menu": {
     "name": "메인 메뉴",
     "slug": "main-menu",
     "items": [
-      {"label": "홈", "page": "강서룸싸롱"},
-      {"label": "강남룸싸롱", "page": "강남룸싸롱"},
-      {"label": "강남초원의집", "page": "강남초원의집이벤트"},
-      {"label": "강남자이언트", "page": "강남자이언트"},
-      {"label": "location", "page": "location"},
-      {"label": "blogs", "page": "blogs"},
-      {"label": "Contact us", "page": "contact-us"}
+      {
+        "label": "홈",
+        "page": "강서룸싸롱",
+        "children": [
+          {
+            "label": "가양룸사롱",
+            "page": "가양룸사롱"
+          },
+          {
+            "label": "화곡룸사롱",
+            "page": "화곡룸사롱"
+          },
+          {
+            "label": "등촌룸사롱",
+            "page": "등촌룸사롱"
+          },
+          {
+            "label": "방화룸사롱",
+            "page": "방화룸사롱"
+          },
+          {
+            "label": "염창룸사롱",
+            "page": "염창룸사롱"
+          },
+          {
+            "label": "발산룸사롱",
+            "page": "발산룸사롱"
+          }
+        ]
+      },
+      {
+        "label": "강남룸싸롱",
+        "page": "강남룸싸롱"
+      },
+      {
+        "label": "강남초원의집",
+        "page": "강남초원의집이벤트"
+      },
+      {
+        "label": "강남자이언트",
+        "page": "강남자이언트"
+      },
+      {
+        "label": "location",
+        "page": "location"
+      },
+      {
+        "label": "blogs",
+        "page": "blogs"
+      },
+      {
+        "label": "Contact us",
+        "page": "contact-us"
+      }
     ]
   },
   "seo": {
@@ -31,5 +93,6 @@
     "meta_max": 160,
     "min_chars_page": 1800,
     "min_chars_post": 1800
-  }
+  },
+  "image_base": "https://raw.githubusercontent.com/bui999jj/gangnamroominfo/main/images/"
 }
