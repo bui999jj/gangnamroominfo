@@ -1,0 +1,16 @@
+// Cloudflare Workers (정적 자산) 배포 설정
+// 대시보드의 Deploy command `npx wrangler deploy` 가 이 파일을 읽습니다.
+// 1) build.command 로 public/ 을 만들고  2) public/ 을 그대로 올립니다.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gangnamroominfo",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "python3 scripts/build.py"
+  },
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

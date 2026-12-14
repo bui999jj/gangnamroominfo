@@ -14,11 +14,23 @@ images/                   본문 이미지(WebP)와 공유용 이미지(og-defau
 theme/style.css           사이트 디자인
 redirects.txt             예전 주소 → 새 주소 리다이렉트 목록
 scripts/build.py          사이트 생성 + SEO 점검 (외부 패키지 없음)
+wrangler.jsonc            Cloudflare Workers 배포 설정 (빌드 명령, public/ 폴더)
 scripts/make_images.py    지역 일러스트·공유 이미지 생성기 (Node + Playwright + Pillow 필요)
 public/                   빌드 결과 (git 에 올리지 않음, Cloudflare 가 직접 빌드)
 ```
 
-## Cloudflare Pages 연결 (처음 한 번)
+## Cloudflare 배포
+
+### Workers 프로젝트로 연결한 경우 (지금 쓰는 방식)
+
+저장소의 `wrangler.jsonc` 가 설정을 담고 있어서 대시보드에서 따로 고칠 것이 없습니다.
+Deploy command `npx wrangler deploy` 가 실행되면 ① `python3 scripts/build.py` 로 `public/` 을 만들고
+② `public/` 을 정적 자산으로 올립니다. `_headers`, `_redirects`, `404.html` 도 그대로 적용됩니다.
+
+- `wrangler.jsonc` 의 `"name"` 은 Cloudflare 대시보드의 Worker 이름과 같아야 합니다.
+- 도메인 연결: Worker → **Settings → Domains & Routes → Add → Custom domain**.
+
+### Pages 프로젝트로 연결하는 경우
 
 1. Cloudflare 대시보드 → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
 2. 저장소 `bui999jj/gangnamroominfo` 선택, Production branch: `main`
