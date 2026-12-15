@@ -369,7 +369,7 @@ def build(docs):
                        **({"image": BASE + og_image} if og_image else {}), "author": {"@type": "Organization", "name": SITE["title"]}})
         hero = ""
         if d["url"] == "/":
-            hero = f'<div class="hero">{hero_svg()}<div class="cap"><p>{esc(SITE["title"])}</p><span>{esc(SITE["tagline"])}</span></div></div>'
+            hero = f'<div class="hero"><img src="/images/home-hero.webp" srcset="/images/home-hero-640.webp 640w, /images/home-hero.webp 1152w" sizes="100vw" width="1152" height="864" alt="붉은 벨벳 소파와 대리석 테이블이 놓인 룸" fetchpriority="high" decoding="async"><div class="cap"><p>{esc(SITE["title"])}</p><span>{esc(SITE["tagline"])}</span></div></div>'
         write(d["url"], layout(title=page_title(d), desc=d.get("meta_description", ""), path=d["url"], body=body,
                                active=menu_active(d), hero=hero, og_image=og_image, og_type="article" if d["type"] == "post" else "website",
                                jsonld=ld, ctx=ctx))

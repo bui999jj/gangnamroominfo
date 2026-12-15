@@ -15,7 +15,8 @@ theme/style.css           사이트 디자인
 redirects.txt             예전 주소 → 새 주소 리다이렉트 목록
 scripts/build.py          사이트 생성 + SEO 점검 (외부 패키지 없음)
 wrangler.jsonc            Cloudflare Workers 배포 설정 (빌드 명령, public/ 폴더)
-scripts/make_images.py    지역 일러스트·공유 이미지 생성기 (Node + Playwright + Pillow 필요)
+scripts/make_images.py    지역 일러스트 생성기 (Node + Playwright + Pillow 필요)
+scripts/make_hero.py      홈 상단 사진·공유 이미지(og-default.jpg) 생성기 — 원본은 assets/home-hero.jpg
 public/                   빌드 결과 (git 에 올리지 않음, Cloudflare 가 직접 빌드)
 ```
 
