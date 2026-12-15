@@ -220,13 +220,13 @@ def hero_svg():
     bld = "".join(f'<rect x="{x}" y="{y}" width="{w}" height="{420-y}"/>' for x, y, w in
                   [(0,170,90),(95,120,70),(170,200,110),(290,90,80),(380,150,120),(510,60,70),(590,180,140),(740,110,90),(840,160,120),(970,80,80),(1060,190,140)])
     return f'''<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0610"/><stop offset=".7" stop-color="#3a1428"/><stop offset="1" stop-color="#6d2a45"/></linearGradient>
-<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1c30"/><stop offset="1" stop-color="#1a0a12"/></linearGradient>
-<radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd7b5" stop-opacity=".55"/><stop offset="1" stop-color="#ffd7b5" stop-opacity="0"/></radialGradient>
-<rect id="w" width="7" height="9" rx="1" fill="#ffd7b5"/>
-<g id="glass"><path d="M0 0h44l-6 46c-1 8-7 12-16 12s-15-4-16-12z" fill="#f6ece9" fill-opacity=".14" stroke="#f6ece9" stroke-opacity=".55" stroke-width="2"/><path d="M5 22h34l-3 22c-1 6-6 9-14 9s-13-3-14-9z" fill="#ef8f9c" fill-opacity=".75"/><rect x="19" y="58" width="6" height="34" fill="#f6ece9" fill-opacity=".5"/><ellipse cx="22" cy="94" rx="20" ry="5" fill="#f6ece9" fill-opacity=".45"/></g></defs>
-<rect width="1200" height="420" fill="url(#sky)"/><g fill="#1d0c16">{bld}</g><g class="win">{wins}</g>
-<rect y="300" width="1200" height="120" fill="url(#bar)"/><rect y="296" width="1200" height="8" fill="#ef8f9c" fill-opacity=".35"/>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090505"/><stop offset=".7" stop-color="#2a0d0b"/><stop offset="1" stop-color="#6e1f1a"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d1512"/><stop offset="1" stop-color="#120707"/></linearGradient>
+<radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f5c56b" stop-opacity=".55"/><stop offset="1" stop-color="#f5c56b" stop-opacity="0"/></radialGradient>
+<rect id="w" width="7" height="9" rx="1" fill="#f5c56b"/>
+<g id="glass"><path d="M0 0h44l-6 46c-1 8-7 12-16 12s-15-4-16-12z" fill="#efe6e3" fill-opacity=".14" stroke="#efe6e3" stroke-opacity=".55" stroke-width="2"/><path d="M5 22h34l-3 22c-1 6-6 9-14 9s-13-3-14-9z" fill="#dc4a3f" fill-opacity=".8"/><rect x="19" y="58" width="6" height="34" fill="#efe6e3" fill-opacity=".5"/><ellipse cx="22" cy="94" rx="20" ry="5" fill="#efe6e3" fill-opacity=".45"/></g></defs>
+<rect width="1200" height="420" fill="url(#sky)"/><g fill="#140909">{bld}</g><g class="win">{wins}</g>
+<rect y="300" width="1200" height="120" fill="url(#bar)"/><rect y="296" width="1200" height="8" fill="#dc4a3f" fill-opacity=".45"/>
 <circle cx="860" cy="160" r="220" fill="url(#lamp)"/><use href="#glass" x="820" y="200"/><use href="#glass" x="900" y="206"/>
 <ellipse cx="880" cy="302" rx="120" ry="10" fill="#000" fill-opacity=".35"/></svg>'''
 
@@ -266,7 +266,7 @@ def layout(*, title, desc, path, body, active=None, hero="", og_image=None, og_t
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{og_img}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#140a10">
+<meta name="theme-color" content="#0c0707">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
@@ -398,7 +398,7 @@ def build(docs):
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n', encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
     # favicon
-    (OUT / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#140a10"/><path d="M18 14h28l-4 22c-1 6-5 9-10 9s-9-3-10-9z" fill="#ef8f9c"/><rect x="30" y="44" width="4" height="10" fill="#f6ece9"/><rect x="22" y="53" width="20" height="3" rx="1.5" fill="#f6ece9"/></svg>', encoding="utf-8")
+    (OUT / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0c0707"/><path d="M18 14h28l-4 22c-1 6-5 9-10 9s-9-3-10-9z" fill="#dc4a3f"/><rect x="30" y="44" width="4" height="10" fill="#efe6e3"/><rect x="22" y="53" width="20" height="3" rx="1.5" fill="#efe6e3"/></svg>', encoding="utf-8")
     # Cloudflare Pages: 캐시·보안 헤더, 예전 주소 리다이렉트
     (OUT / "_headers").write_text("""/*
   X-Content-Type-Options: nosniff
