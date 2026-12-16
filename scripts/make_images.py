@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "art"))
 from scenes import AREAS, svg  # noqa: E402
 
 # 일러스트 대신 실제 사진을 쓰는 페이지 (원본: assets/<페이지>/)
-PHOTO_PAGES = {"가양룸사롱"}
+PHOTO_PAGES = {"가양룸사롱", "화곡룸사롱"}
 from PIL import Image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
