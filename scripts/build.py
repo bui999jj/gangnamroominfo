@@ -131,7 +131,10 @@ def to_html(md):
             alt, name, cap = m.group(1), m.group(2), m.group(3)
             size = image_size(ROOT / "images" / name) or (1200, 800)
             load_attr = 'fetchpriority="high"' if n_img == 0 else 'loading="lazy" decoding="async"'
-            fig = f'<img src="{img_url(name)}" alt="{esc(alt)}" width="{size[0]}" height="{size[1]}" {load_attr}>'
+            small = Path(name).stem + "-640.webp"  # 작은 화면용 사본이 있으면 srcset 으로 함께 제공
+            srcset = (f' srcset="{img_url(small)} 640w, {img_url(name)} {size[0]}w" sizes="(max-width: 900px) 92vw, 760px"'
+                      if (ROOT / "images" / small).exists() else "")
+            fig = f'<img src="{img_url(name)}"{srcset} alt="{esc(alt)}" width="{size[0]}" height="{size[1]}" {load_attr}>'
             out.append(f"<figure>{fig}" + (f"<figcaption>{inline(cap)}</figcaption>" if cap else "") + "</figure>")
             n_img += 1; continue
         if line == "::tel::":
