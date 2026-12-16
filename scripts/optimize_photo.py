@@ -4,7 +4,7 @@ python3 scripts/optimize_photo.py 원본.jpg 방화룸사롱-방화역-2번출�
 
 - 위치 정보 등 메타데이터는 모두 지운다.
 - 큰 사본: 가로 최대 1200px, 세로 최대 1000px, WebP 품질 74 → images/<이름>.webp
-- 작은 사본: 가로 640px → images/<이름>-640.webp (휴대폰에서 자동 사용)
+- 작은 사본: 가로 640px (원본이 640px 이하이면 생략) → images/<이름>-640.webp (휴대폰에서 자동 사용)
 """
 import argparse
 from pathlib import Path
@@ -28,8 +28,13 @@ def main():
         im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
     big = fit(im, 1200, 1000)
     big.save(OUT / f"{a.name}.webp", "WEBP", quality=74, method=6)
-    fit(big, 640, 10000).save(OUT / f"{a.name}-640.webp", "WEBP", quality=72, method=6)
-    for n in (f"{a.name}.webp", f"{a.name}-640.webp"):
+    names = [f"{a.name}.webp"]
+    small = OUT / f"{a.name}-640.webp"
+    if big.width > 640:  # 이미 640px 이하이면 작은 사본은 만들지 않는다
+        fit(big, 640, 10000).save(small, "WEBP", quality=72, method=6); names.append(small.name)
+    elif small.exists():
+        small.unlink()
+    for n in names:
         i = Image.open(OUT / n); print(f"{n}: {i.width}x{i.height}, {(OUT / n).stat().st_size // 1024} KB")
 
 
